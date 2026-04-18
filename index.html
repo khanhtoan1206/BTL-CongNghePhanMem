@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KT-SHOP - Hệ thống đặt hàng SportX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --tt-red: #FE2C55; --shopee-red: #ee4d2d; --bg-light: #F5F5F5; }
+        body { background-color: var(--bg-light); font-family: -apple-system, sans-serif; }
+        .top-bar { background: var(--tt-red); color: #fff; font-size: 12px; padding: 6px 0; }
+        .top-bar a { color: #fff; text-decoration: none; margin-left: 15px; transition: 0.2s; }
+        .navbar { background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 1000; padding: 10px 0; }
+        .logo { font-size: 28px; font-weight: 900; color: #000; text-decoration: none; cursor: pointer; }
+        .search-group { background: #f1f1f1; border-radius: 12px; padding: 6px 15px; flex-grow: 1; margin: 0 20px; display: flex; align-items: center; }
+        .search-input { border: none; background: transparent; width: 100%; outline: none; }
+        .nav-icon-box { text-align: center; cursor: pointer; color: #333; position: relative; min-width: 60px; transition: 0.2s; }
+        .nav-icon-box i { font-size: 20px; display: block; margin-bottom: 2px; }
+        .nav-icon-box span { font-size: 11px; font-weight: 500; white-space: nowrap; }
+        .cart-badge { position: absolute; top: -5px; right: 10px; background: var(--tt-red); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 50%; border: 2px solid #fff; }
+        .product-card { background: #fff; border-radius: 12px; overflow: hidden; border: none; transition: 0.3s; height: 100%; position: relative; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .img-container { position: relative; width: 100%; padding-top: 100%; overflow: hidden; }
+        .product-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+        .discount-tag { position: absolute; top: 8px; right: 8px; background: #ffeaef; color: #ff003c; font-size: 12px; font-weight: bold; padding: 2px 6px; border-radius: 4px; z-index: 2; }
+        .badge-mall { background: #000; color: #fff; border-radius: 3px; padding: 1px 4px; font-size: 10px; font-weight: bold; margin-right: 4px; }
+        .product-info { padding: 12px; flex-grow: 1; }
+        .product-title { font-size: 14px; font-weight: 400; color: #333; height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; margin-bottom: 8px; }
+        .price-current { color: #ee4d2d; font-size: 17px; font-weight: 600; }
+        .price-old { color: #999; text-decoration: line-through; font-size: 12px; }
+        .flash-sale-box { background: #ffeae5; border-radius: 20px; height: 18px; position: relative; overflow: hidden; margin-top: 8px; display: flex; align-items: center; justify-content: center; }
+        .flash-sale-bar { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, #ff7337, #ee4d2d); border-radius: 20px; z-index: 1; }
+        .flash-sale-text { position: relative; z-index: 2; font-size: 10px; color: #fff; font-weight: bold; text-transform: uppercase; }
+        .product-actions { display: flex; gap: 8px; padding: 0 12px 12px 12px; }
+        .btn-add-cart-outline { flex: 0 0 40px; height: 36px; border: 1px solid var(--tt-red); background: #fff; color: var(--tt-red); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .btn-buy-now-solid { flex: 1; height: 36px; background: var(--tt-red); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; }
+        .checkout-container { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #ddd; }
+        .btn-confirm { background: var(--tt-red); color: #fff; border: none; width: 100%; padding: 14px; border-radius: 8px; font-weight: bold; margin-top: 15px; }
+        .timer-unit { background: #333; color: white; border-radius: 3px; padding: 2px 5px; font-size: 12px; }
+        .voucher-section { display: flex; flex-direction: column; padding: 10px; background: #fff5f7; border: 1px dashed var(--tt-red); border-radius: 8px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-none d-md-block"><span>Chào mừng <b>Khánh Toàn</b> đến với KT-SHOP!</span></div>
+        <div class="d-flex align-items-center">
+            <a href="#" onclick="alert('Mã GIAM50: Giảm 50k cho đơn từ 200k')"><i class="fas fa-ticket-alt"></i> Voucher</a>
+            <a href="tel:0123456789"><i class="fas fa-phone-alt"></i> 0123.456.789</a>
+        </div>
+    </div>
+</div>
+
+<nav class="navbar shadow-sm">
+    <div class="container d-flex align-items-center">
+        <a class="logo" onclick="showHome()">KT-SHOP</a>
+        <div class="search-group">
+            <i class="fas fa-search text-muted me-2"></i>
+            <input type="text" class="search-input" id="search-box" placeholder="Tìm kiếm sản phẩm..." oninput="filterProducts()">
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="nav-icon-box" onclick="showHome()"><i class="fas fa-home"></i><span>Trang chủ</span></div>
+            <div class="nav-icon-box" onclick="openCart()">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="cart-count">0</span>
+                <span>Giỏ hàng</span>
+            </div>
+            <div class="nav-icon-box" onclick="showOrders()"><i class="fas fa-clipboard-list"></i><span>Đơn hàng</span></div>
+        </div>
+    </div>
+</nav>
+
+<div id="home-page" class="container mt-4 pb-5">
+    <div id="flash-sale-header" class="d-flex justify-content-between align-items-center mb-3 p-3 bg-white rounded shadow-sm">
+        <h5 class="fw-bold m-0 text-danger"><i class="fas fa-bolt"></i> FLASH SALE</h5>
+        <div class="d-flex align-items-center gap-1">
+            <span class="small fw-bold text-muted me-2">KẾT THÚC SAU:</span>
+            <span class="timer-unit h-val">02</span>:<span class="timer-unit m-val">59</span>:<span class="timer-unit s-val">59</span>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3" id="product-grid"></div>
+</div>
+
+<div id="orders-page" class="container mt-4 pb-5" style="display: none;">
+    <h5 class="fw-bold mb-4">Lịch sử đơn hàng</h5>
+    <div id="order-history-list"></div>
+</div>
+
+<div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Thanh toán đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-light">
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="p-4 bg-white rounded shadow-sm border">
+                            <h6 class="fw-bold mb-3">Thông tin người nhận</h6>
+                            <div class="row g-2">
+                                <div class="col-md-6"><input type="text" id="cus-name" class="form-control" placeholder="Họ và tên"></div>
+                                <div class="col-md-6"><input type="text" id="cus-phone" class="form-control" placeholder="Số điện thoại"></div>
+                                <div class="col-12"><input type="email" id="cus-email" class="form-control" placeholder="Email nhận hóa đơn"></div>
+                                <div class="col-12"><textarea id="cus-address" class="form-control" rows="2" placeholder="Địa chỉ giao hàng"></textarea></div>
+                            </div>
+                            <h6 class="fw-bold mt-4 mb-3">Thanh toán</h6>
+                            <select class="form-select mb-3" id="method-select" onchange="toggleQR()">
+                                <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+                                <option value="bank">Chuyển khoản VietQR</option>
+                            </select>
+                            <div id="qr-box" class="text-center p-3 border rounded d-none">
+                                <img id="qr-image" src="" style="max-width: 150px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="checkout-container shadow-sm border">
+                            <h6 class="fw-bold border-bottom pb-2">Tóm tắt đơn hàng</h6>
+                            <div id="checkout-items-list" class="mb-3" style="max-height: 200px; overflow-y: auto;"></div>
+                            
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Tạm tính</span>
+                                <span id="sub-total">0đ</span>
+                            </div>
+
+                            <div class="voucher-section mb-3">
+                                <div class="small fw-bold mb-1" style="color: var(--tt-red);">Mã giảm giá</div>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="voucher-input" class="form-control" placeholder="Nhập mã (VD: GIAM50)">
+                                    <button class="btn btn-danger" onclick="applyVoucher()">Áp dụng</button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between text-success fw-bold small mb-2" id="voucher-row" style="display:none">
+                                <span>Giảm giá</span>
+                                <span id="discount-val">-0đ</span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between border-top pt-2">
+                                <span class="fw-bold">Tổng thanh toán</span>
+                                <span class="fs-4 fw-bold text-danger" id="final-total">0đ</span>
+                            </div>
+                            
+                            <button class="btn-confirm" id="btn-submit" onclick="completePurchase()">XÁC NHẬN ĐẶT HÀNG</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const BANK_CFG = { ID: "mbbank", STK: "123456789" }; 
+    const products = [
+        { id: 1, name: "iPhone 17 Pro Max 256GB - Chính hãng", price: 36180000, oldPrice: 38990000, img: "https://cdn2.cellphones.com.vn/insecure/rs:fill:0:0/q:100/plain/https://cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-17/iPhone-17-pro-max-342.jpg", sold: 588, percent: 75 },
+        { id: 2, name: "iPhone 17 Pro 256GB - Chính hãng", price: 30000000, oldPrice: 33850000, img: "https://www.maxbhi.com/images/thumbnails/1000/1000/detailed/12444/full_body_housing_for_apple_iphone_17_pro_max_silver_maxbhi_com_38889.jpg", sold: 124, percent: 40 },
+        { id: 3, name: "iPhone 16 Pro Max 512GB - Chính hãng", price: 38500000, oldPrice: 42000000, img: "https://product.hstatic.net/1000329106/product/trang1_3b53eabed44f41b8a463e805b6c4265b_large.png", sold: 45, percent: 20 },
+        { id: 4, name: "iPhone 15 Pro Max 256GB - Chính hãng", price: 29990000, oldPrice: 34990000, img: "https://goka.vn/wp-content/uploads/2023/09/Iphone_15promax_white1-1024x1024.jpg", sold: 350, percent: 80 }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('kt_cart')) || [];
+    let orders = JSON.parse(localStorage.getItem('kt_orders')) || [];
+    let discount = 0;
+
+    function filterProducts() {
+        const key = document.getElementById('search-box').value.toLowerCase();
+        showHome();
+        const filtered = products.filter(p => p.name.toLowerCase().includes(key));
+        renderProducts(filtered);
+        const flashHeader = document.getElementById('flash-sale-header');
+        if (key !== "") flashHeader.style.display = "none";
+        else flashHeader.style.display = "flex";
+    }
+
+    function renderProducts(data) {
+        const grid = document.getElementById('product-grid');
+        if(data.length === 0) {
+            grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">Không tìm thấy sản phẩm nào!</div>`;
+            return;
+        }
+        grid.innerHTML = data.map(p => `
+            <div class="col">
+                <div class="product-card shadow-sm">
+                    <div class="discount-tag">-${Math.round((1 - p.price/p.oldPrice)*100)}%</div>
+                    <div class="img-container"><img src="${p.img}" class="product-img"></div>
+                    <div class="product-info">
+                        <div class="product-title"><span class="badge-mall">Mall</span> ${p.name}</div>
+                        <div class="price-row"><span class="price-current">${p.price.toLocaleString()}đ</span><span class="price-old">${p.oldPrice.toLocaleString()}đ</span></div>
+                        <div class="flash-sale-box"><div class="flash-sale-bar" style="width: ${p.percent}%"></div><span class="flash-sale-text">Đã bán ${p.sold}</span></div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-add-cart-outline" onclick="addToCart(${p.id}, false)"><i class="fas fa-cart-plus"></i></button>
+                        <button class="btn-buy-now-solid" onclick="addToCart(${p.id}, true)">Mua ngay</button>
+                    </div>
+                </div>
+            </div>`).join('');
+    }
+
+    function addToCart(id, open) {
+        const p = products.find(x => x.id === id);
+        cart.push({...p, cid: Date.now()});
+        saveCart();
+        if(open) openCart();
+        else alert("Đã thêm vào giỏ!");
+    }
+
+    function saveCart() {
+        localStorage.setItem('kt_cart', JSON.stringify(cart));
+        document.getElementById('cart-count').innerText = cart.length;
+    }
+
+    function openCart() {
+        if(cart.length === 0) return alert("Giỏ trống!");
+        const list = document.getElementById('checkout-items-list');
+        list.innerHTML = cart.map((item, i) => `
+            <div class="d-flex justify-content-between align-items-center small border-bottom py-2">
+                <div class="text-truncate" style="max-width: 200px;">${item.name}</div>
+                <div><b>${item.price.toLocaleString()}đ</b> <i class="fas fa-trash-alt text-muted ms-2" onclick="delItem(${i})" style="cursor:pointer"></i></div>
+            </div>`).join('');
+        calculateTotal();
+        new bootstrap.Modal(document.getElementById('payModal')).show();
+    }
+
+    function delItem(i) {
+        cart.splice(i, 1);
+        saveCart();
+        if(cart.length > 0) {
+            openCart();
+            calculateTotal();
+        } else {
+            resetVoucher();
+            bootstrap.Modal.getInstance(document.getElementById('payModal')).hide();
+        }
+    }
+
+    function calculateTotal() {
+        const sub = cart.reduce((a, b) => a + b.price, 0);
+        // Tự động kiểm tra lại điều kiện voucher khi giỏ hàng thay đổi
+        if (discount > 0 && sub < 200000) {
+            resetVoucher();
+            alert("Mã giảm giá đã bị gỡ vì đơn hàng hiện tại dưới 200.000đ");
+        }
+        
+        const final = Math.max(0, sub + 16000 - discount);
+        document.getElementById('sub-total').innerText = sub.toLocaleString() + 'đ';
+        document.getElementById('final-total').innerText = final.toLocaleString() + 'đ';
+        toggleQR();
+    }
+
+    // LOGIC VOUCHER
+    function applyVoucher() {
+        const code = document.getElementById('voucher-input').value.trim().toUpperCase();
+        const subTotal = cart.reduce((a, b) => a + b.price, 0);
+
+        if (subTotal === 0) {
+            alert("Giỏ hàng trống!");
+            return;
+        }
+
+        if (code === "GIAM50") {
+            if (subTotal >= 200000) {
+                discount = 50000;
+                document.getElementById('voucher-row').style.display = 'flex';
+                document.getElementById('discount-val').innerText = '-' + discount.toLocaleString() + 'đ';
+                alert("Thành công! Bạn được giảm 50.000đ");
+            } else {
+                alert("Mã này chỉ áp dụng cho đơn hàng từ 200.000đ");
+                resetVoucher();
+            }
+        } else {
+            alert("Mã không hợp lệ!");
+            resetVoucher();
+        }
+        calculateTotal();
+    }
+
+    function resetVoucher() {
+        discount = 0;
+        document.getElementById('voucher-row').style.display = 'none';
+        document.getElementById('voucher-input').value = '';
+    }
+
+    function toggleQR() {
+        const box = document.getElementById('qr-box');
+        const method = document.getElementById('method-select').value;
+        if(method === 'bank') {
+            const amount = document.getElementById('final-total').innerText.replace(/\D/g,'');
+            document.getElementById('qr-image').src = `https://img.vietqr.io/image/${BANK_CFG.ID}-${BANK_CFG.STK}-compact.png?amount=${amount}&addInfo=KTSHOP`;
+            box.classList.remove('d-none');
+        } else box.classList.add('d-none');
+    }
+
+    async function completePurchase() {
+        const name = document.getElementById('cus-name').value;
+        const phone = document.getElementById('cus-phone').value;
+        const email = document.getElementById('cus-email').value;
+        const address = document.getElementById('cus-address').value;
+        if(!name || !phone || !email || !address) return alert("Vui lòng điền đủ thông tin!");
+
+        const btn = document.getElementById('btn-submit');
+        btn.innerText = "ĐANG XỬ LÝ..."; btn.disabled = true;
+
+        const orderData = {
+            orderId: "KT" + Math.floor(1000 + Math.random() * 9000),
+            time: new Date().toLocaleString('vi-VN'),
+            total: document.getElementById('final-total').innerText,
+            items: [...cart],
+            customerName: name, customerPhone: phone, customerEmail: email, customerAddress: address
+        };
+
+        try {
+            await fetch('http://localhost:3000/send-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            alert("🚀 Thành công! Đơn hàng đã được gửi.");
+        } catch (err) { alert("⚠️ Đơn hàng đã ghi nhận."); }
+
+        orders.unshift(orderData);
+        localStorage.setItem('kt_orders', JSON.stringify(orders));
+        cart = []; 
+        resetVoucher();
+        saveCart();
+        bootstrap.Modal.getInstance(document.getElementById('payModal')).hide();
+        showOrders();
+        btn.innerText = "XÁC NHẬN ĐẶT HÀNG"; btn.disabled = false;
+    }
+
+    function showHome() { 
+        document.getElementById('home-page').style.display = 'block'; 
+        document.getElementById('orders-page').style.display = 'none'; 
+    }
+
+    function showOrders() { 
+        document.getElementById('home-page').style.display = 'none'; 
+        document.getElementById('orders-page').style.display = 'block';
+        document.getElementById('order-history-list').innerHTML = orders.map(o => `
+            <div class="card p-3 mb-2 shadow-sm border-0">
+                <div class="d-flex justify-content-between"><b class="text-danger">Đơn #${o.orderId}</b> <span>${o.total}</span></div>
+                <div class="small text-muted">${o.time}</div>
+            </div>`).join('');
+    }
+
+    renderProducts(products);
+</script>
+</body>
+</html>
